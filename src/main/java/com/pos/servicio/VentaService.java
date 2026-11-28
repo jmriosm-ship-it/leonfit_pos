@@ -65,7 +65,7 @@ public class VentaService {
         validarStock(p, cantidad);
         DetalleVenta d = new DetalleVenta();
         d.setIdProducto(p.getId());
-        d.setNombreProducto(p.getNombre());
+        d.setNombreProducto(p.getNombreCompleto());
         d.setCantidad(cantidad);
         d.setUnidad(p.getUnidad());
         d.setPrecioUnit(p.getPrecioVenta());   // se "congela" el precio de este momento

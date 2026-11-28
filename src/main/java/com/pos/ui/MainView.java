@@ -51,6 +51,11 @@ public class MainView extends BorderPane {
     private final List<Modulo> ordenMenu = new ArrayList<>();
     private final EventHandler<KeyEvent> manejadorAtajos = this::atajo;
     private boolean abrirPestanaCaja = false;   // true cuando se entra a Ventas pidiendo la pestaña de caja
+    // Pantallas ya armadas: volver a una antes de CACHE_MS no repite las consultas a la base (que está en internet).
+    private static final long CACHE_MS = 20_000;
+    private final Map<Modulo, Node> vistasListas = new EnumMap<>(Modulo.class);
+    private final Map<Modulo, Long> vistasHora = new EnumMap<>(Modulo.class);
+    private Modulo moduloActual;
     private long ultimaNavegacion = 0;           // cuenta las pantallas pedidas, para saltar las que ya no hacen falta
     private javafx.scene.Node menuLateral;      // el menú de la izquierda
     private javafx.scene.Node barraSuperior;    // la barra de arriba (título, caja, fecha)
@@ -139,6 +144,12 @@ public class MainView extends BorderPane {
             Mensajes.info("Sin conexión", "Sin internet solo se puede vender.\nEsta pantalla vuelve a estar disponible cuando regrese la conexión.");
             return;
         }
+        // Si se estuvo vendiendo, lo guardado puede haber cambiado stock, deudas y reportes: nada de lo guardado sirve.
+        if (moduloActual == Modulo.VENTAS) {
+            vistasListas.clear();
+            vistasHora.clear();
+        }
+        moduloActual = modulo;
         botones.values().forEach(b -> b.getStyleClass().remove("activo"));
         botones.get(modulo).getStyleClass().add("activo");
         titulo.setText(modulo.getTitulo());
@@ -158,10 +169,27 @@ public class MainView extends BorderPane {
                 return;   // ya se pidió otra pantalla: esta no hace falta
             }
             abrirPestanaCaja = pidioCaja;
-            contenido.getChildren().setAll(crearVista(modulo));
+            contenido.getChildren().setAll(vistaRapida(modulo));
             actualizarCaja();
         });
         pausa.play();
+    }
+
+    // La pantalla de un módulo: la guardada si es reciente; si no, una nueva. Inicio y Ventas siempre son nuevas (muestran lo de ahora).
+    private Node vistaRapida(Modulo modulo) {
+        boolean sePuedeGuardar = modulo != Modulo.VENTAS && modulo != Modulo.DASHBOARD;
+        long ahora = System.currentTimeMillis();
+        Node guardada = vistasListas.get(modulo);
+        Long hora = vistasHora.get(modulo);
+        if (sePuedeGuardar && guardada != null && hora != null && ahora - hora < CACHE_MS) {
+            return guardada;
+        }
+        Node nueva = crearVista(modulo);
+        if (sePuedeGuardar) {
+            vistasListas.put(modulo, nueva);
+            vistasHora.put(modulo, ahora);
+        }
+        return nueva;
     }
 
     // Muestra u oculta el menú lateral estando en Ventas (botón Menú o Ctrl + B).
@@ -190,16 +218,23 @@ public class MainView extends BorderPane {
 
     // Pone en la barra superior si la caja del usuario está abierta o cerrada.
     public void actualizarCaja() {
-        boolean abierta = false;
-        try {
-            Caja caja = cajaService.cajaAbierta(usuario);
-            abierta = caja != null;
-        } catch (SQLException e) {
-            // si falla la consulta se muestra como cerrada
-        }
-        chipCaja.setText(abierta ? "Caja abierta" : "Caja cerrada");
-        chipCaja.getStyleClass().removeAll("chip-ok", "chip-off");
-        chipCaja.getStyleClass().add(abierta ? "chip-ok" : "chip-off");
+        Thread hilo = new Thread(() -> {
+            boolean abierta = false;
+            try {
+                Caja caja = cajaService.cajaAbierta(usuario);
+                abierta = caja != null;
+            } catch (SQLException e) {
+                // si falla la consulta se muestra como cerrada
+            }
+            boolean esta = abierta;
+            javafx.application.Platform.runLater(() -> {
+                chipCaja.setText(esta ? "Caja abierta" : "Caja cerrada");
+                chipCaja.getStyleClass().removeAll("chip-ok", "chip-off");
+                chipCaja.getStyleClass().add(esta ? "chip-ok" : "chip-off");
+            });
+        }, "estado-caja");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     private VBox crearMenu(Runnable alCerrarSesion) {

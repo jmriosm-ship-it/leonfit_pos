@@ -64,7 +64,7 @@ public class NegocioPanel extends VBox {
                 new HBox(12, crecer(campo("Ciudad (documentos legales)", null, ciudad)), crecer(campo("Correo para reclamos", null, correo))),
                 new HBox(12, crecer(campo("NIT", null, nit)), crecer(campo("Teléfono / WhatsApp", null, telefono))),
                 new HBox(12, crecer(campo("Titular (sale en el recibo)", null, titular)), crecer(campo("Actividad (bajo el nombre, ej: SUPLEMENTOS)", null, actividad))),
-                campo("Mensaje al final del recibo", null, pie));
+                campo("Mensaje al final del recibo (varias líneas separadas con |)", null, pie));
 
         // Tarjeta 2: la impresora
         impresoras.getItems().add(PREDETERMINADA);

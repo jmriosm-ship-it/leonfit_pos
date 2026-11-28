@@ -96,9 +96,21 @@ public class Producto implements java.io.Serializable {
     public String getStockTexto() { return Unidad.formatear(stock, unidad); }
     public String getMinimoTexto() { return Unidad.formatear(stockMinimo, unidad); }
 
+    // El nombre con su presentación y sabor: "proteina power 5 lb · Vainilla".
+    public String getNombreCompleto() {
+        StringBuilder sb = new StringBuilder(nombre == null ? "" : nombre);
+        if (capacidad != null && !capacidad.isBlank()) {
+            sb.append(' ').append(capacidad.trim());
+        }
+        if (sabor != null && !sabor.isBlank()) {
+            sb.append(" · ").append(sabor.trim());
+        }
+        return sb.toString();
+    }
+
     // toString: cómo se muestra el objeto cuando lo imprimes o está en una lista.
     @Override
     public String toString() {
-        return codigo + " - " + nombre;
+        return codigo + " - " + getNombreCompleto();
     }
 }

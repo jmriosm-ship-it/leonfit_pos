@@ -33,7 +33,7 @@ public final class Unidad {
         return switch (u == null ? UND : u) {
             case GRAMO -> "g";
             case LIBRA -> "lb";
-            default -> "und";
+            default -> "";
         };
     }
 
@@ -53,7 +53,7 @@ public final class Unidad {
 
     // 2 -> "2 und", 0.5 -> "0,5 lb", 250 -> "250 g" (sin ceros de sobra).
     public static String formatear(BigDecimal cantidad, String u) {
-        return numero(cantidad) + " " + corta(u);
+        return (numero(cantidad) + " " + corta(u)).trim();
     }
 
     // El número solo, sin ceros de sobra: 2.500 -> "2,5"; 3.000 -> "3".

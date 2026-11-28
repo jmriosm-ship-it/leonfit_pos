@@ -37,7 +37,7 @@ public class VentaDAO {
                 + "INSERT INTO ventas (id, id_caja, id_usuario, id_cliente, subtotal, descuento, total, metodo_pago, "
                 + "descuento_promo, descuento_puntos, puntos_usados, puntos_ganados, etiqueta"
                 + (sincronizada ? ", fecha, origen_offline" : "") + ") "
-                + "SELECT n.id, ?, ?, ?::integer, ?, ?, ?, ?, ?, ?, ?, ?::varchar, ? || '-' || lpad(n.id::text, 5, '0')"
+                + "SELECT n.id, ?, ?, ?::integer, ?, ?, ?, ?, ?, ?, ?, ?, ? || '-' || lpad(n.id::text, 5, '0')"
                 + (sincronizada ? ", ?, ?" : "") + " FROM n RETURNING id";
 
         Connection con = Conexion.obtener();
@@ -191,7 +191,7 @@ public class VentaDAO {
     // Trae UNA venta completa, con sus líneas (sirve para ver el detalle o reimprimir el recibo).
     public Venta buscarPorId(int id) throws SQLException {
         String sql = consultaBase() + " WHERE v.id = ?";
-        String sqlDetalle = "SELECT d.*, p.nombre AS producto, p.unidad AS unidad FROM detalle_venta d "
+        String sqlDetalle = "SELECT d.*, p.nombre || COALESCE(' ' || p.capacidad, '') || COALESCE(' · ' || p.sabor, '') AS producto, p.unidad AS unidad FROM detalle_venta d "
                 + "JOIN productos p ON d.id_producto = p.id WHERE d.id_venta = ?";
 
         try (Connection con = Conexion.obtener();

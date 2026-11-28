@@ -281,8 +281,14 @@ public class CompraPanel extends VBox {
             }
             actualizarDebe();
         });
-        medioPago.getItems().addAll("Transferencia", "Efectivo (sale de la caja)", "Tarjeta");
+        medioPago.getItems().addAll("Transferencia", "Efectivo (sale de la caja)", "Tarjeta", "A deuda (pago después)");
         medioPago.getSelectionModel().selectFirst();
+        // "A deuda": no se paga nada ahora, todo queda debiéndose al proveedor.
+        medioPago.getSelectionModel().selectedIndexProperty().addListener((o, antes, ahora) -> {
+            pagoEditado = false;
+            pagoInicial.setDisable(aDeuda());
+            actualizarTotales();
+        });
         medioPago.setMaxWidth(Double.MAX_VALUE);
         lblDebe.getStyleClass().add("texto-suave");
         VBox bloquePago = new VBox(4, new HBox(6, etPago, Atajos.tecla("F4")), pagoInicial, medioPago, lblDebe);
@@ -485,6 +491,11 @@ public class CompraPanel extends VBox {
         }
     }
 
+    // true si se eligió "A deuda": la compra se guarda sin pagar nada.
+    private boolean aDeuda() {
+        return medioPago.getSelectionModel().getSelectedIndex() == 3;
+    }
+
     // Lo escrito en Cantidad (acepta coma o punto), o null si está vacío, no es un número o no es mayor a cero.
     private BigDecimal cantidadEscrita() {
         BigDecimal c = com.pos.modelo.Unidad.leer(cantidad.getText());
@@ -498,7 +509,11 @@ public class CompraPanel extends VBox {
         }
         lblTotal.setText(Dinero.formato(total));
         lblResumen.setText(lineas.size() + (lineas.size() == 1 ? " producto" : " productos"));
-        if (!pagoEditado) {
+        if (aDeuda()) {
+            ajustandoPago = true;
+            pagoInicial.setText("");
+            ajustandoPago = false;
+        } else if (!pagoEditado) {
             ajustandoPago = true;
             pagoInicial.setText(total.signum() == 0 ? "" : Dinero.plano(total));
             ajustandoPago = false;
@@ -549,7 +564,7 @@ public class CompraPanel extends VBox {
         }
         try {
             Compra compra = compraService.nuevaCompra(usuario, comboProveedor.getValue());
-            compra.setPagado(CamposDinero.valor(pagoInicial));
+            compra.setPagado(aDeuda() ? BigDecimal.ZERO : CamposDinero.valor(pagoInicial));
             compra.setMetodoPago(medioPago.getSelectionModel().getSelectedIndex() == 1 ? "EFECTIVO"
                     : medioPago.getSelectionModel().getSelectedIndex() == 2 ? "TARJETA" : "TRANSFERENCIA");
             for (Linea l : lineas) {

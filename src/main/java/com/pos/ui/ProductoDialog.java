@@ -17,6 +17,7 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -52,16 +53,14 @@ public class ProductoDialog {
         DatePicker vencimiento = new DatePicker();
         vencimiento.setMaxWidth(Double.MAX_VALUE);
         vencimiento.setPromptText("Opcional");
-        ComboBox<String> unidad = new ComboBox<>();
-        unidad.getItems().setAll(com.pos.modelo.Unidad.TODAS);
-        unidad.setConverter(new javafx.util.StringConverter<>() {
-            @Override public String toString(String u) { return u == null ? "" : com.pos.modelo.Unidad.nombre(u) + " (" + com.pos.modelo.Unidad.corta(u) + ")"; }
-            @Override public String fromString(String t) { return null; }
-        });
-        unidad.setValue(com.pos.modelo.Unidad.UND);
-        unidad.setMaxWidth(Double.MAX_VALUE);
         marca.setPromptText("Ej: Optimum Nutrition");
-        tamano.setPromptText("Ej: 300 g, 2 lb");
+        tamano.setPromptText("Ej: 500, 5");
+        ComboBox<String> medida = new ComboBox<>();
+        medida.getItems().setAll("g", "kg", "lb", "oz", "ml", "L");
+        medida.setValue("g");
+        medida.setPrefWidth(90);
+        HBox contenido2 = new HBox(8, tamano, medida);
+        HBox.setHgrow(tamano, Priority.ALWAYS);
         sabor.setPromptText("Ej: Vainilla");
         ComboBox<Categoria> categoria = new ComboBox<>();
         ComboBox<Proveedor> proveedor = new ComboBox<>();
@@ -94,10 +93,17 @@ public class ProductoDialog {
             stock.setText(com.pos.modelo.Unidad.numero(original.getStock()));
             minimo.setText(com.pos.modelo.Unidad.numero(original.getStockMinimo()));
             marca.setText(original.getMarca());
-            tamano.setText(original.getCapacidad());
+            String cap = original.getCapacidad() == null ? "" : original.getCapacidad().trim();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^([0-9]+[.,]?[0-9]*)\\s*([A-Za-z]+)$").matcher(cap);
+            String med = m.matches() ? medidaConocida(m.group(2)) : null;
+            if (med != null) {
+                tamano.setText(m.group(1));
+                medida.setValue(med);
+            } else {
+                tamano.setText(cap);
+            }
             sabor.setText(original.getSabor());
             vencimiento.setValue(original.getFechaVencimiento());
-            unidad.setValue(original.getUnidad());
             for (Categoria c : categoria.getItems()) {
                 if (original.getIdCategoria() != null && c.getId() == original.getIdCategoria()) {
                     categoria.setValue(c);
@@ -120,9 +126,8 @@ public class ProductoDialog {
         agregar(formulario, 1, "Categoría", categoria, "Proveedor", proveedor);
         agregar(formulario, 2, "Precio de compra", compra, "Precio de venta", venta);
         agregar(formulario, 3, nuevo ? "Stock inicial" : "Stock actual", stock, "Stock mínimo", minimo);
-        agregar(formulario, 4, "Marca", marca, "Tamaño / presentación", tamano);
-        agregar(formulario, 5, "Sabor", sabor, "Se vende por", unidad);
-        agregar(formulario, 6, "Fecha de vencimiento", vencimiento, "", new Label());
+        agregar(formulario, 4, "Marca", marca, "Contenido del envase (ej: 500 g, 5 lb)", contenido2);
+        agregar(formulario, 5, "Sabor", sabor, "Fecha de vencimiento", vencimiento);
 
         Label error = new Label();
         error.getStyleClass().add("error-texto");
@@ -154,12 +159,13 @@ public class ProductoDialog {
                 p.setIdProveedor(pv == null ? null : pv.getId());
                 p.setPrecioCompra(compra.getText().isBlank() ? BigDecimal.ZERO : Dinero.parsear(compra.getText()));
                 p.setPrecioVenta(Dinero.parsear(venta.getText()));
-                p.setUnidad(unidad.getValue());
+                p.setUnidad(com.pos.modelo.Unidad.UND);   // siempre se vende por envase (pote, bolsa...)
                 p.setStock(cantidad(stock.getText(), "El stock", p.getUnidad()));
                 p.setStockMinimo(cantidad(minimo.getText(), "El stock mínimo", p.getUnidad()));
                 p.setActivo(true);
                 p.setMarca(marca.getText());
-                p.setCapacidad(tamano.getText());
+                String cont = tamano.getText() == null ? "" : tamano.getText().trim();
+                p.setCapacidad(cont.isEmpty() ? null : cont + " " + medida.getValue());
                 p.setSabor(sabor.getText());
                 p.setFechaVencimiento(vencimiento.getValue());
                 servicio.guardar(p);
@@ -176,6 +182,18 @@ public class ProductoDialog {
 
         dialogo.showAndWait();
         return guardado[0];
+    }
+
+    // "libras", "lb", "gr", "kilos"... -> la medida del desplegable (g, kg, lb, oz, ml, L); null si no se reconoce.
+    private static String medidaConocida(String t) {
+        String x = t.toLowerCase();
+        if (x.startsWith("lib") || x.equals("lb") || x.equals("lbs")) return "lb";
+        if (x.startsWith("kil") || x.equals("kg") || x.equals("kgs")) return "kg";
+        if (x.equals("g") || x.startsWith("gr")) return "g";
+        if (x.equals("oz") || x.startsWith("onz")) return "oz";
+        if (x.equals("ml")) return "ml";
+        if (x.equals("l") || x.startsWith("lit")) return "L";
+        return null;
     }
 
     // Una fila del formulario con dos campos lado a lado, cada uno con su etiqueta encima.

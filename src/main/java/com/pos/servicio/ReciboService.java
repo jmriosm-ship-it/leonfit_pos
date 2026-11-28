@@ -65,6 +65,7 @@ public class ReciboService {
         if (!tel.isEmpty()) {
             linea(sb, "WhatsApp " + tel, ancho);
         }
+        linea(sb, config.obtener("negocio_correo", ""), ancho);
         sb.append(raya(ancho)).append('\n');
 
         // ---- Datos de la venta
@@ -120,7 +121,10 @@ public class ReciboService {
             linea(sb, "Recibo provisional (sin internet).", ancho);
             linea(sb, "Su número definitivo se asigna al subir.", ancho);
         }
-        linea(sb, config.obtener(ConfiguracionService.RECIBO_PIE, "¡Gracias por su compra!"), ancho);
+        // El pie puede tener varias líneas: se separan con una barra vertical ( | ) en Configuración.
+        for (String parte : config.obtener(ConfiguracionService.RECIBO_PIE, "¡Gracias por su compra!").split("\\|")) {
+            linea(sb, parte, ancho);
+        }
         return sb.toString();
     }
 

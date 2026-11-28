@@ -65,7 +65,7 @@ public class CompraService {
 
         DetalleCompra d = new DetalleCompra();
         d.setIdProducto(p.getId());
-        d.setNombreProducto(p.getNombre());
+        d.setNombreProducto(p.getNombreCompleto());
         d.setCantidad(cantidad);
         d.setCostoUnit(costoUnit);
         c.getDetalles().add(d);
