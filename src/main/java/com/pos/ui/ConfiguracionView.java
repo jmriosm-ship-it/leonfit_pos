@@ -11,7 +11,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
- * Módulo Configuración, en pestañas: Negocio (datos, impresora, puntos), Promociones, Crédito y Registro.
+ * Módulo Configuración, en pestañas: Negocio (datos, impresora, puntos), Promociones y Registro.
  * Teclas: Alt+1 a Alt+3 cambian de pestaña; cada pestaña muestra las suyas.
  */
 public class ConfiguracionView extends VBox {

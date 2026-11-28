@@ -74,7 +74,7 @@ public class Conexion {
     private static String url() {
         boolean ssl = Boolean.parseBoolean(CONFIG.getProperty("ssl", "false").trim());
         StringBuilder u = new StringBuilder("jdbc:postgresql://").append(host()).append(":").append(puerto())
-                .append("/").append(baseDatos()).append("?ApplicationName=SistemaSAS");
+                .append("/").append(baseDatos()).append("?ApplicationName=LeonFitPOS");
         if (ssl) {
             u.append("&sslmode=require");
         }
@@ -94,7 +94,7 @@ public class Conexion {
             c.setJdbcUrl(url());
             c.setUsername(usuario());
             c.setPassword(clave());
-            c.setPoolName("SistemaSAS");
+            c.setPoolName("LeonFitPOS");
             // Hikari revisa con un viaje a la base que una conexión quieta sigue viva; con la base en internet eso duplica
             // cada consulta. El vigilante (keepalive) ya las mantiene vivas, así que solo se revisa si pasaron 30 segundos.
             System.setProperty("com.zaxxer.hikari.aliveBypassWindowMs", "30000");

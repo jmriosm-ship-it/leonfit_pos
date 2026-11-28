@@ -12,7 +12,7 @@ public class AyudaTextos {
 
     public static String guia() {
         return """
-                GUÍA DE USO — Sistema SAS
+                GUÍA DE USO — LeonFit POS
 
                 MOVERSE SIN MOUSE
                   Ctrl + 1 al 9 y Ctrl + 0 ......... ir a cada módulo del menú (el número sale a la derecha de cada uno)

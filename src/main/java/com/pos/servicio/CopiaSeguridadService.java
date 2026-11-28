@@ -64,7 +64,7 @@ public class CopiaSeguridadService {
              BufferedWriter out = Files.newBufferedWriter(archivo, StandardCharsets.UTF_8)) {
             con.setAutoCommit(false);   // una sola "foto" consistente de todas las tablas
             st.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
-            out.write("-- Sistema SAS: copia de seguridad " + LocalDateTime.now() + "\n");
+            out.write("-- LeonFit POS: copia de seguridad " + LocalDateTime.now() + "\n");
             for (String tabla : TABLAS) {
                 try (ResultSet rs = st.executeQuery("SELECT * FROM " + tabla + " ORDER BY 1")) {
                     ResultSetMetaData meta = rs.getMetaData();

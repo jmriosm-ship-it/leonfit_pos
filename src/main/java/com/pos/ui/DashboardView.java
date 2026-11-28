@@ -271,7 +271,7 @@ public class DashboardView extends ScrollPane {
             caja.getChildren().add(acceso("Caja del día", Modulo.CAJA, false, ir));
         }
         if (Permisos.puedeVer(usuario, Modulo.CLIENTES)) {
-            caja.getChildren().add(acceso("Clientes y créditos", Modulo.CLIENTES, false, ir));
+            caja.getChildren().add(acceso("Clientes y fiados", Modulo.CLIENTES, false, ir));
         }
         if (Permisos.puedeVer(usuario, Modulo.REPORTES)) {
             caja.getChildren().add(acceso("Reportes", Modulo.REPORTES, false, ir));
