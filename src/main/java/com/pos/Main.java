@@ -38,19 +38,19 @@ public class Main extends Application {
         com.pos.offline.Sincronizador.iniciar();   // vigila la conexión, sube las ventas pendientes y mantiene la copia local
 
         // Primera vez: se aceptan los términos y el dueño crea su usuario; después, entra directo.
-        escena = new Scene(primerUso
+        escena = new Scene(new com.pos.ui.Escala(primerUso
                 ? new com.pos.ui.PrimerUsoView(u -> {
                     com.pos.ui.Sesion.iniciar(u);
                     mostrarPrincipal();
                 })
-                : new LoginView(this::mostrarPrincipal), 1000, 600);
+                : new LoginView(this::mostrarPrincipal)), 1000, 600);
         escena.getStylesheets().add(Mensajes.CSS);
 
         ventana.setTitle(com.pos.ui.Marca.PRODUCTO + (System.getProperty("sas.conexion") != null ? "  —  MODO PRUEBA (no se guarda en Supabase)" : ""));
         // Se abre ocupando el área útil de la pantalla (así no se sale del borde en portátiles pequeños o con zoom de Windows).
         javafx.geometry.Rectangle2D area = javafx.stage.Screen.getPrimary().getVisualBounds();
-        ventana.setMinWidth(Math.min(1000, area.getWidth()));
-        ventana.setMinHeight(Math.min(600, area.getHeight()));
+        ventana.setMinWidth(Math.min(640, area.getWidth()));
+        ventana.setMinHeight(Math.min(400, area.getHeight()));
         ventana.setX(area.getMinX());
         ventana.setY(area.getMinY());
         ventana.setWidth(area.getWidth());
@@ -71,12 +71,12 @@ public class Main extends Application {
                 return;
             }
         }
-        escena.setRoot(new MainView(this::cerrarSesion));
+        escena.setRoot(new com.pos.ui.Escala(new MainView(this::cerrarSesion)));
     }
 
     private void cerrarSesion() {
         Sesion.cerrar();
-        escena.setRoot(new LoginView(this::mostrarPrincipal));
+        escena.setRoot(new com.pos.ui.Escala(new LoginView(this::mostrarPrincipal)));
     }
 
     public static void main(String[] args) {
