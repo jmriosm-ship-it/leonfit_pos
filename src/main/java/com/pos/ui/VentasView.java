@@ -1014,10 +1014,10 @@ public class VentasView extends StackPane {
             return;
         }
 
-        javafx.scene.Node area = TicketDialog.vista(texto);   // el mismo recibo que en el historial: con logo y sin marcas
+        javafx.scene.Node area = TicketDialog.enMarco(TicketDialog.vista(texto));   // el mismo recibo que en el historial: con logo y sin marcas
 
         ButtonType imprimir = new ButtonType("Imprimir recibo", ButtonBar.ButtonData.OTHER);
-        ButtonType cerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.CANCEL_CLOSE);
 
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.setTitle(Marca.PRODUCTO);

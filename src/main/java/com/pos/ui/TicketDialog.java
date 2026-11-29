@@ -44,11 +44,23 @@ public class TicketDialog {
         return area;
     }
 
+    // En pantallas pequeñas el recibo no cabe: va dentro de un desplazable que nunca pasa del alto de la pantalla,
+    // así los botones Imprimir y Cerrar siempre se ven.
+    public static javafx.scene.control.ScrollPane enMarco(javafx.scene.Node vista) {
+        javafx.scene.control.ScrollPane marco = new javafx.scene.control.ScrollPane(vista);
+        marco.setFitToWidth(true);
+        marco.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        double alto = javafx.stage.Screen.getPrimary().getVisualBounds().getHeight();
+        marco.setPrefViewportHeight(Math.max(200, Math.min(640, alto - 230)));
+        marco.setPrefViewportWidth(520);
+        return marco;
+    }
+
     public static void mostrar(String encabezado, String texto) {
-        javafx.scene.Node contenido = vista(texto);
+        javafx.scene.control.ScrollPane contenido = enMarco(vista(texto));
 
         ButtonType imprimir = new ButtonType("Imprimir", ButtonBar.ButtonData.OTHER);
-        ButtonType cerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cerrar = new ButtonType("Cerrar", ButtonBar.ButtonData.CANCEL_CLOSE);
 
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.setTitle(Marca.PRODUCTO);
